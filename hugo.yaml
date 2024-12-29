@@ -1,6 +1,5 @@
 baseURL: "https://moldhouse.de/"
 title: Moritz Althaus
-paginate: 5
 theme: [papermod]
 
 enableInlineShortcodes: true
@@ -19,10 +18,9 @@ outputs:
     - JSON
 
 params:
-  disablePageHeader: true
   env: production # to enable google analytics, opengraph, twitter-cards and schema.
-  description: "Moritz Althaus"
-  author: Moritz Althaus
+  # description: "Moritz Althaus"
+  # author: Moritz Althaus
 
   defaultTheme: auto
   # disableThemeToggle: true
@@ -40,23 +38,25 @@ params:
   # comments: false
   images: []
 
-  profileMode:
-    enabled: false
-    title: PaperMod
-    imageUrl: "#"
-    imageTitle: my image
-    # imageWidth: 120
-    # imageHeight: 120
-    buttons:
-      - name: Archives
-        url: archives
-      - name: Tags
-        url: tags
+  # profileMode:
+  #   enabled: false
+  #   title: PaperMod
+  #   imageUrl: "#"
+  #   imageTitle: my image
+  #   # imageWidth: 120
+  #   # imageHeight: 120
+  #   buttons:
+  #     - name: Archives
+  #       url: archives
+  #     - name: Tags
+  #       url: tags
 
   homeInfoParams:
     Title: "Hi, I'm Moritz 👋"
     Content: >
-      I'm currently working as a Software Engineer at [Aleph Alpha](https://aleph-alpha.com). Before, I founded [WeGlide](https://www.weglide.org).
+      I currently work as a Software Engineer at [Aleph Alpha](https://aleph-alpha.com).
+      Before, I founded [WeGlide](https://www.weglide.org) and worked on error back-propagation in [Spiking Neural Networks](https://github.com/electronicvisions/jaxsnn).
+      I enjoy spending time outdoors and [flying gliders](https://www.weglide.org/user/2).
 
   # socialIcons:
   #   - name: GitHub
