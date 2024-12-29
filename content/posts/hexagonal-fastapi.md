@@ -6,6 +6,9 @@ summary: "Writing async web servers in Python is easy. Doing it in a maintainabl
 categories: ["themes", "syntax"]
 series: ["Themes Guide"]
 ShowToc: false
+cover:
+  image: images/hexagonal.webp
+  caption: "Hexagonal Architecture"
 TocOpen: true
 ---
 
