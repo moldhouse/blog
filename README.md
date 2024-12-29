@@ -1,6 +1,6 @@
 # Blog
 
-Currently hosted by [GitHub Pages](moldhouse.github.io/blog).
+Currently hosted by [GitHub Pages](https://moldhouse.github.io/blog).
 
 ## Develop
 
