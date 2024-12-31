@@ -29,7 +29,7 @@
 /* NameFunction */ .chroma .nf { color: #457cf4 }
 /* NameFunctionMagic */ .chroma .fm { color: #457cf4 }
 /* NameLabel */ .chroma .nl { }
-/* NameNamespace */ .chroma .nn { color: #986802 }
+/* NameNamespace */ .chroma .nn { }
 /* NameOther */ .chroma .nx {  }
 /* NameProperty */ .chroma .py { color: #986802 }
 /* NameTag */ .chroma .nt { color: #a424a4 }
@@ -45,10 +45,10 @@
 /* LiteralStringBacktick */ .chroma .sb { color: #0dbc4c }
 /* LiteralStringChar */ .chroma .sc { color: #0dbc4c }
 /* LiteralStringDelimiter */ .chroma .dl { color: #457cf4 }
-/* LiteralStringDoc */ .chroma .sd { color: #a9aec4 }
+/* LiteralStringDoc */ .chroma .sd { color: #a0a1a6 }
 /* LiteralStringDouble */ .chroma .s2 { color: #0dbc4c }
 /* LiteralStringEscape */ .chroma .se { color: #457cf4 }
-/* LiteralStringHeredoc */ .chroma .sh { color: #a9aec4 }
+/* LiteralStringHeredoc */ .chroma .sh { color: #a0a1a6 }
 /* LiteralStringInterpol */ .chroma .si { color: #0dbc4c }
 /* LiteralStringOther */ .chroma .sx { color: #0dbc4c }
 /* LiteralStringRegex */ .chroma .sr { color: #a424a4 }
@@ -64,13 +64,13 @@
 /* Operator */ .chroma .o { font-weight: bold }
 /* OperatorWord */ .chroma .ow { font-weight: bold }
 /* Punctuation */ .chroma .p {  }
-/* Comment */ .chroma .c { color: #a9aec4; font-style: italic }
-/* CommentHashbang */ .chroma .ch { color: #a9aec4; font-style: italic }
-/* CommentMultiline */ .chroma .cm { color: #a9aec4; font-style: italic }
-/* CommentSingle */ .chroma .c1 { color: #a9aec4; font-style: italic }
-/* CommentSpecial */ .chroma .cs { color: #a9aec4; font-style: italic }
-/* CommentPreproc */ .chroma .cp { color: #a9aec4; font-style: italic }
-/* CommentPreprocFile */ .chroma .cpf { color: #a9aec4; font-weight: bold; font-style: italic }
+/* Comment */ .chroma .c { color: #a0a1a6; font-style: italic }
+/* CommentHashbang */ .chroma .ch { color: #a0a1a6; font-style: italic }
+/* CommentMultiline */ .chroma .cm { color: #a0a1a6; font-style: italic }
+/* CommentSingle */ .chroma .c1 { color: #a0a1a6; font-style: italic }
+/* CommentSpecial */ .chroma .cs { color: #a0a1a6; font-style: italic }
+/* CommentPreproc */ .chroma .cp { color: #a0a1a6; font-style: italic }
+/* CommentPreprocFile */ .chroma .cpf { color: #a0a1a6; font-weight: bold; font-style: italic }
 /* Generic */ .chroma .g {  }
 /* GenericDeleted */ .chroma .gd { color: #ed8796; background-color: #363a4f }
 /* GenericEmph */ .chroma .ge { font-style: italic }
