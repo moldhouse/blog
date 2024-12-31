@@ -18,16 +18,16 @@
 /* KeywordReserved */ .chroma .kr { color: #a424a4 }
 /* KeywordType */ .chroma .kt { color: #ed8796 }
 /* Name */ .chroma .n {  }
-/* NameAttribute */ .chroma .na { color: #8aadf4 }
+/* NameAttribute */ .chroma .na { color: #457cf4 }
 /* NameBuiltin */ .chroma .nb { color: #91d7e3 }
 /* NameBuiltinPseudo */ .chroma .bp { color: #91d7e3 }
 /* NameClass */ .chroma .nc { color: #eed49f }
 /* NameConstant */ .chroma .no { color: #eed49f }
-/* NameDecorator */ .chroma .nd { color: #8aadf4; font-weight: bold }
+/* NameDecorator */ .chroma .nd { color: #457cf4; font-weight: bold }
 /* NameEntity */ .chroma .ni { color: #a424a4 }
 /* NameException */ .chroma .ne { color: #f5a97f }
-/* NameFunction */ .chroma .nf { color: #8aadf4 }
-/* NameFunctionMagic */ .chroma .fm { color: #8aadf4 }
+/* NameFunction */ .chroma .nf { color: #457cf4 }
+/* NameFunctionMagic */ .chroma .fm { color: #457cf4 }
 /* NameLabel */ .chroma .nl { color: #91d7e3 }
 /* NameNamespace */ .chroma .nn { color: #f5a97f }
 /* NameOther */ .chroma .nx {  }
@@ -44,10 +44,10 @@
 /* LiteralStringAffix */ .chroma .sa { color: #ed8796 }
 /* LiteralStringBacktick */ .chroma .sb { color: #0dbc4c }
 /* LiteralStringChar */ .chroma .sc { color: #0dbc4c }
-/* LiteralStringDelimiter */ .chroma .dl { color: #8aadf4 }
+/* LiteralStringDelimiter */ .chroma .dl { color: #457cf4 }
 /* LiteralStringDoc */ .chroma .sd { color: #6e738d }
 /* LiteralStringDouble */ .chroma .s2 { color: #0dbc4c }
-/* LiteralStringEscape */ .chroma .se { color: #8aadf4 }
+/* LiteralStringEscape */ .chroma .se { color: #457cf4 }
 /* LiteralStringHeredoc */ .chroma .sh { color: #6e738d }
 /* LiteralStringInterpol */ .chroma .si { color: #0dbc4c }
 /* LiteralStringOther */ .chroma .sx { color: #0dbc4c }
