@@ -210,6 +210,10 @@
     word-break: break-all;
 }
 
+.dark .post-content pre code {
+    color: rgb(218, 218, 219);
+}
+
 .post-content blockquote {
     margin: 20px 0;
     padding: 0 14px;
