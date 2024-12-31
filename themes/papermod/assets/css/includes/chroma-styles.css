@@ -85,7 +85,10 @@
 /* GenericUnderline */ .chroma .gl { text-decoration: underline }
 /* TextWhitespace */ .chroma .w {  }
 
-/* Keyword */ .dark .chroma .k { color: #c586c0 }
+/* VSCode Dark Modern Theme */
+
+/* Keyword */ .dark .chroma .k { color: #569cd6 }
+
 /* KeywordNamespace */ .dark .chroma .kn { color: #c586c0 }
 /* KeywordPseudo */ .dark .chroma .kp { color: #c586c0 }
 /* KeywordReserved */ .dark .chroma .kr { color: #c586c0 }
@@ -99,3 +102,35 @@
 /* NameFunctionMagic */ .dark .chroma .fm { color: #dcdcaa }
 /* LiteralStringDelimiter */ .dark .chroma .dl { color: #dcdcaa }
 /* LiteralStringEscape */ .dark .chroma .se { color: #dcdcaa }
+
+/* NameBuiltin */ .dark .chroma .nb { color: #ce9178 }
+/* NameClass */ .dark .chroma .nc { color: #ce9178 }
+/* NameClassMagic */ .dark .chroma .ncm { color: #ce9178 }
+/* LiteralStringAffix */ .dark .chroma .sa { color: #ce9178 }
+/* LiteralStringBacktick */ .dark .chroma .sb { color: #ce9178 }
+/* LiteralStringChar */ .dark .chroma .sc { color: #ce9178 }
+/* LiteralStringHeredoc */ .dark .chroma .sh { color: #ce9178 }
+/* LiteralStringOther */ .dark .chroma .sx { color: #ce9178 }
+/* LiteralStringDouble */ .dark .chroma .s2 { color: #ce9178 }
+
+/* LiteralStringDoc */ .dark .chroma .sd { color: #6a9956 }
+/* LiteralStringHeredoc */ .dark .chroma .sh { color: #6a9956 }
+/* Comment */ .dark .chroma .c { color: #6a9956; font-style: italic }
+/* CommentHashbang */ .dark .chroma .ch { color: #6a9956; font-style: italic }
+/* CommentMultiline */ .dark .chroma .cm { color: #6a9956; font-style: italic }
+/* CommentSingle */ .dark .chroma .c1 { color: #6a9956; font-style: italic }
+/* CommentSpecial */ .dark .chroma .cs { color: #6a9956; font-style: italic }
+/* CommentPreproc */ .dark .chroma .cp { color: #6a9956; font-style: italic }
+/* CommentPreprocFile */ .dark .chroma .cpf { color: #6a9956; font-weight: bold; font-style: italic }
+
+/* KeywordConstant */ .dark .chroma .kc { color: #4dc9b0 }
+/* NameException */ .dark .chroma .ne { color: #4dc9b0 }
+/* NameProperty */ .dark .chroma .py { color: #4dc9b0 }
+
+/* LiteralNumber */ .dark .chroma .m { color: #b1caa5 }
+/* LiteralNumberBin */ .dark .chroma .mb { color: #b1caa5 }
+/* LiteralNumberFloat */ .dark .chroma .mf { color: #b1caa5 }
+/* LiteralNumberHex */ .dark .chroma .mh { color: #b1caa5 }
+/* LiteralNumberInteger */ .dark .chroma .mi { color: #b1caa5 }
+/* LiteralNumberIntegerLong */ .dark .chroma .il { color: #b1caa5 }
+/* LiteralNumberOct */ .dark .chroma .mo { color: #b1caa5 }
