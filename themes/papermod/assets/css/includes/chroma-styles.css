@@ -13,7 +13,7 @@
 /* Keyword */ .chroma .k { color: #a424a4 }
 /* KeywordConstant */ .chroma .kc { color: #f5a97f }
 /* KeywordDeclaration */ .chroma .kd { color: #ed8796 }
-/* KeywordNamespace */ .chroma .kn { color: #8bd5ca }
+/* KeywordNamespace */ .chroma .kn { color: #a424a4 }
 /* KeywordPseudo */ .chroma .kp { color: #a424a4 }
 /* KeywordReserved */ .chroma .kr { color: #a424a4 }
 /* KeywordType */ .chroma .kt { color: #ed8796 }
@@ -24,7 +24,7 @@
 /* NameClass */ .chroma .nc { color: #eed49f }
 /* NameConstant */ .chroma .no { color: #eed49f }
 /* NameDecorator */ .chroma .nd { color: #8aadf4; font-weight: bold }
-/* NameEntity */ .chroma .ni { color: #8bd5ca }
+/* NameEntity */ .chroma .ni { color: #a424a4 }
 /* NameException */ .chroma .ne { color: #f5a97f }
 /* NameFunction */ .chroma .nf { color: #8aadf4 }
 /* NameFunctionMagic */ .chroma .fm { color: #8aadf4 }
@@ -51,7 +51,7 @@
 /* LiteralStringHeredoc */ .chroma .sh { color: #6e738d }
 /* LiteralStringInterpol */ .chroma .si { color: #0dbc4c }
 /* LiteralStringOther */ .chroma .sx { color: #0dbc4c }
-/* LiteralStringRegex */ .chroma .sr { color: #8bd5ca }
+/* LiteralStringRegex */ .chroma .sr { color: #a424a4 }
 /* LiteralStringSingle */ .chroma .s1 { color: #0dbc4c }
 /* LiteralStringSymbol */ .chroma .ss { color: #0dbc4c }
 /* LiteralNumber */ .chroma .m { color: #f5a97f }
