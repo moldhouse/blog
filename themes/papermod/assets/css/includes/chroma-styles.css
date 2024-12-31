@@ -40,20 +40,20 @@
 /* NameVariableMagic */ .chroma .vm { color: #f4dbd6 }
 /* Literal */ .chroma .l {  }
 /* LiteralDate */ .chroma .ld {  }
-/* LiteralString */ .chroma .s { color: #0dbc4c }
+/* LiteralString */ .chroma .s { color: #51a14f }
 /* LiteralStringAffix */ .chroma .sa { color: #ed8796 }
-/* LiteralStringBacktick */ .chroma .sb { color: #0dbc4c }
-/* LiteralStringChar */ .chroma .sc { color: #0dbc4c }
+/* LiteralStringBacktick */ .chroma .sb { color: #51a14f }
+/* LiteralStringChar */ .chroma .sc { color: #51a14f }
 /* LiteralStringDelimiter */ .chroma .dl { color: #457cf4 }
 /* LiteralStringDoc */ .chroma .sd { color: #a0a1a6 }
-/* LiteralStringDouble */ .chroma .s2 { color: #0dbc4c }
+/* LiteralStringDouble */ .chroma .s2 { color: #51a14f }
 /* LiteralStringEscape */ .chroma .se { color: #457cf4 }
 /* LiteralStringHeredoc */ .chroma .sh { color: #a0a1a6 }
-/* LiteralStringInterpol */ .chroma .si { color: #0dbc4c }
-/* LiteralStringOther */ .chroma .sx { color: #0dbc4c }
+/* LiteralStringInterpol */ .chroma .si { color: #51a14f }
+/* LiteralStringOther */ .chroma .sx { color: #51a14f }
 /* LiteralStringRegex */ .chroma .sr { color: #a424a4 }
-/* LiteralStringSingle */ .chroma .s1 { color: #0dbc4c }
-/* LiteralStringSymbol */ .chroma .ss { color: #0dbc4c }
+/* LiteralStringSingle */ .chroma .s1 { color: #51a14f }
+/* LiteralStringSymbol */ .chroma .ss { color: #51a14f }
 /* LiteralNumber */ .chroma .m { color: #986802 }
 /* LiteralNumberBin */ .chroma .mb { color: #986802 }
 /* LiteralNumberFloat */ .chroma .mf { color: #986802 }
@@ -76,7 +76,7 @@
 /* GenericEmph */ .chroma .ge { font-style: italic }
 /* GenericError */ .chroma .gr { color: #ed8796 }
 /* GenericHeading */ .chroma .gh { color: #986802; font-weight: bold }
-/* GenericInserted */ .chroma .gi { color: #0dbc4c; background-color: #363a4f }
+/* GenericInserted */ .chroma .gi { color: #51a14f; background-color: #363a4f }
 /* GenericOutput */ .chroma .go {  }
 /* GenericPrompt */ .chroma .gp {  }
 /* GenericStrong */ .chroma .gs { font-weight: bold }
