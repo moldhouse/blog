@@ -23,7 +23,7 @@
 /* NameBuiltinPseudo */ .chroma .bp { }
 /* NameClass */ .chroma .nc { color: #eed49f }
 /* NameConstant */ .chroma .no { color: #eed49f }
-/* NameDecorator */ .chroma .nd { color: #457cf4; font-weight: bold }
+/* NameDecorator */ .chroma .nd { color: #457cf4 }
 /* NameEntity */ .chroma .ni { color: #a424a4 }
 /* NameException */ .chroma .ne { color: #986802 }
 /* NameFunction */ .chroma .nf { color: #457cf4 }
@@ -88,6 +88,8 @@
 /* VSCode Dark Modern Theme */
 
 /* Keyword */ .dark .chroma .k { color: #569cd6 }
+/* Do not do this at, as it also includes the colon */
+/* Punctuation .dark .chroma .p { color: #ffd602 } */
 
 /* KeywordNamespace */ .dark .chroma .kn { color: #c586c0 }
 /* KeywordPseudo */ .dark .chroma .kp { color: #c586c0 }
@@ -97,7 +99,7 @@
 /* LiteralStringRegex */ .dark .chroma .sr { color: #c586c0 }
 
 /* NameAttribute */ .dark .chroma .na { color: #dcdcaa }
-/* NameDecorator */ .dark .chroma .nd { color: #dcdcaa; font-weight: bold }
+/* NameDecorator */ .dark .chroma .nd { color: #dcdcaa }
 /* NameFunction */ .dark .chroma .nf { color: #dcdcaa }
 /* NameFunctionMagic */ .dark .chroma .fm { color: #dcdcaa }
 /* LiteralStringDelimiter */ .dark .chroma .dl { color: #dcdcaa }
