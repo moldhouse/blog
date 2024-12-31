@@ -84,3 +84,11 @@
 /* GenericTraceback */ .chroma .gt { color: #ed8796 }
 /* GenericUnderline */ .chroma .gl { text-decoration: underline }
 /* TextWhitespace */ .chroma .w {  }
+
+/* Keyword */ .dark .chroma .k { color: #c586c0 }
+/* KeywordNamespace */ .dark .chroma .kn { color: #c586c0 }
+/* KeywordPseudo */ .dark .chroma .kp { color: #c586c0 }
+/* KeywordReserved */ .dark .chroma .kr { color: #c586c0 }
+/* NameEntity */ .dark .chroma .ni { color: #c586c0 }
+/* NameTag */ .dark .chroma .nt { color: #c586c0 }
+/* LiteralStringRegex */ .dark .chroma .sr { color: #c586c0 }
