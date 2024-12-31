@@ -37,7 +37,7 @@
 /* NameVariableClass */ .chroma .vc { color: #f4dbd6 }
 /* NameVariableGlobal */ .chroma .vg { color: #f4dbd6 }
 /* NameVariableInstance */ .chroma .vi { color: #f4dbd6 }
-/* NameVariableMagic */ .chroma .vm { color: #f4dbd6 }
+/* NameVariableMagic */ .chroma .vm { }
 /* Literal */ .chroma .l {  }
 /* LiteralDate */ .chroma .ld {  }
 /* LiteralString */ .chroma .s { color: #51a14f }
@@ -88,6 +88,8 @@
 /* VSCode Dark Modern Theme */
 
 /* Keyword */ .dark .chroma .k { color: #569cd6 }
+/* KeywordConstant */ .dark .chroma .kc { color: #569cd6 }
+
 /* Do not do this at, as it also includes the colon */
 /* Punctuation .dark .chroma .p { color: #ffd602 } */
 
@@ -105,7 +107,6 @@
 /* LiteralStringDelimiter */ .dark .chroma .dl { color: #dcdcaa }
 /* LiteralStringEscape */ .dark .chroma .se { color: #dcdcaa }
 
-/* NameClass */ .dark .chroma .nc { color: #ce9178 }
 /* NameClassMagic */ .dark .chroma .ncm { color: #ce9178 }
 /* LiteralStringAffix */ .dark .chroma .sa { color: #ce9178 }
 /* LiteralStringBacktick */ .dark .chroma .sb { color: #ce9178 }
@@ -124,8 +125,8 @@
 /* CommentPreproc */ .dark .chroma .cp { color: #6a9956; font-style: italic }
 /* CommentPreprocFile */ .dark .chroma .cpf { color: #6a9956; font-weight: bold; font-style: italic }
 
+/* NameClass */ .dark .chroma .nc { color: #4dc9b0 }
 /* NameBuiltin */ .dark .chroma .nb { color: #4dc9b0 }
-/* KeywordConstant */ .dark .chroma .kc { color: #4dc9b0 }
 /* NameException */ .dark .chroma .ne { color: #4dc9b0 }
 /* NameProperty */ .dark .chroma .py { color: #4dc9b0 }
 
