@@ -18,7 +18,7 @@ Writing applications in Python is easy. Even writing an `async` capable Python w
 @router.get("/")
 async def foo(name: str):
 	# some long running sync function with blocking IO, e.g
-	response = request.get("http://www.some-other-service.com?name=name")
+	response = requests.get("http://www.some-other-service.com?name=name")
 	return response.json()["key"]
 ```
 

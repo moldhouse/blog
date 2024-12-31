@@ -19,7 +19,7 @@
 /* KeywordType */ .chroma .kt { color: #ed8796 }
 /* Name */ .chroma .n {  }
 /* NameAttribute */ .chroma .na { color: #457cf4 }
-/* NameBuiltin */ .chroma .nb { }
+/* NameBuiltin */ .chroma .nb { color: #986802 }
 /* NameBuiltinPseudo */ .chroma .bp { }
 /* NameClass */ .chroma .nc { color: #eed49f }
 /* NameConstant */ .chroma .no { color: #eed49f }
@@ -105,7 +105,6 @@
 /* LiteralStringDelimiter */ .dark .chroma .dl { color: #dcdcaa }
 /* LiteralStringEscape */ .dark .chroma .se { color: #dcdcaa }
 
-/* NameBuiltin */ .dark .chroma .nb { color: #ce9178 }
 /* NameClass */ .dark .chroma .nc { color: #ce9178 }
 /* NameClassMagic */ .dark .chroma .ncm { color: #ce9178 }
 /* LiteralStringAffix */ .dark .chroma .sa { color: #ce9178 }
@@ -125,6 +124,7 @@
 /* CommentPreproc */ .dark .chroma .cp { color: #6a9956; font-style: italic }
 /* CommentPreprocFile */ .dark .chroma .cpf { color: #6a9956; font-weight: bold; font-style: italic }
 
+/* NameBuiltin */ .dark .chroma .nb { color: #4dc9b0 }
 /* KeywordConstant */ .dark .chroma .kc { color: #4dc9b0 }
 /* NameException */ .dark .chroma .ne { color: #4dc9b0 }
 /* NameProperty */ .dark .chroma .py { color: #4dc9b0 }
