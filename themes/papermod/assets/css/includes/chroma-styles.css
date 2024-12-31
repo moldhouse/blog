@@ -19,8 +19,8 @@
 /* KeywordType */ .chroma .kt { color: #ed8796 }
 /* Name */ .chroma .n {  }
 /* NameAttribute */ .chroma .na { color: #457cf4 }
-/* NameBuiltin */ .chroma .nb { color: #91d7e3 }
-/* NameBuiltinPseudo */ .chroma .bp { color: #91d7e3 }
+/* NameBuiltin */ .chroma .nb { }
+/* NameBuiltinPseudo */ .chroma .bp { }
 /* NameClass */ .chroma .nc { color: #eed49f }
 /* NameConstant */ .chroma .no { color: #eed49f }
 /* NameDecorator */ .chroma .nd { color: #457cf4; font-weight: bold }
@@ -28,7 +28,7 @@
 /* NameException */ .chroma .ne { color: #986802 }
 /* NameFunction */ .chroma .nf { color: #457cf4 }
 /* NameFunctionMagic */ .chroma .fm { color: #457cf4 }
-/* NameLabel */ .chroma .nl { color: #91d7e3 }
+/* NameLabel */ .chroma .nl { }
 /* NameNamespace */ .chroma .nn { color: #986802 }
 /* NameOther */ .chroma .nx {  }
 /* NameProperty */ .chroma .py { color: #986802 }
@@ -61,8 +61,8 @@
 /* LiteralNumberInteger */ .chroma .mi { color: #986802 }
 /* LiteralNumberIntegerLong */ .chroma .il { color: #986802 }
 /* LiteralNumberOct */ .chroma .mo { color: #986802 }
-/* Operator */ .chroma .o { color: #91d7e3; font-weight: bold }
-/* OperatorWord */ .chroma .ow { color: #91d7e3; font-weight: bold }
+/* Operator */ .chroma .o { font-weight: bold }
+/* OperatorWord */ .chroma .ow { font-weight: bold }
 /* Punctuation */ .chroma .p {  }
 /* Comment */ .chroma .c { color: #a9aec4; font-style: italic }
 /* CommentHashbang */ .chroma .ch { color: #a9aec4; font-style: italic }
