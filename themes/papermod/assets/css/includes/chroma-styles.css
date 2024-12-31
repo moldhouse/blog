@@ -92,3 +92,10 @@
 /* NameEntity */ .dark .chroma .ni { color: #c586c0 }
 /* NameTag */ .dark .chroma .nt { color: #c586c0 }
 /* LiteralStringRegex */ .dark .chroma .sr { color: #c586c0 }
+
+/* NameAttribute */ .dark .chroma .na { color: #dcdcaa }
+/* NameDecorator */ .dark .chroma .nd { color: #dcdcaa; font-weight: bold }
+/* NameFunction */ .dark .chroma .nf { color: #dcdcaa }
+/* NameFunctionMagic */ .dark .chroma .fm { color: #dcdcaa }
+/* LiteralStringDelimiter */ .dark .chroma .dl { color: #dcdcaa }
+/* LiteralStringEscape */ .dark .chroma .se { color: #dcdcaa }
