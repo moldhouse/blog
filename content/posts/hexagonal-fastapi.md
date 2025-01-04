@@ -10,17 +10,20 @@ cover:
 TocOpen: true
 ---
 
-Writing web servers in Python is easy. We all know the flow: Spin up a `FastAPI` server, hack together some handler code, and off we go. For simple request-based workflows, this works just fine. But here is the twist: Python applications can become more complex than your typical tutorial. And then you are on your own to manage the complexity and keep your code maintainable. 
+Writing web servers in Python has never been easier. Import `fastapi`, hack together some handler code, and off you go. For simple request-based workflows, this works just fine. But here is the twist: Python applications can quickly become more complex than your typical tutorial. Suddenly, you’re on your own to manage this growing complexity.
 
-What if you have some state you want to keep track of that lives longer than the scope of one request and potentially even wants to be managed periodically? Have you ever found yourself in a situation where you were only able to test your code while having a database running? Where it became hard to debug any bugs as your entire test suite was tested on your API?
+Want to maintain state across requests? Or schedule periodic tasks? Suddenly, the elegant simplicity of your code devolves into a tangled mess. Debugging becomes harder, testing in isolation feels impossible, and concerns start blending into one another.
 
-Even in Python, failing to dedicate the time to think about ownership and concurrency will bite you in the nail and slow down your development speed significantly. The good news is that solutions exist to your problem. **Hexagonal architecture** is one of them. Think you don't need that fancy stuff? See if your opinion changes after the next chapters. To see how easy it is to get into trouble, we will start with a concrete example.
+The good news? Design patterns like [Hexagonal architecture](https://herbertograca.com/2017/09/14/ports-adapters-architecture/) can help. By separating your core domain logic from external dependencies like databases, web servers, and third-party services, you can write more maintainable and adaptable code.
+
+You might wonder: Do I really need these fancy design patterns? In the next chapters, we’ll explore the challenges of tightly coupled code and see how _Hexagonal Architecture_ can address them through interfaces, adapters, and domain-driven design.
 
 ### 1. A Rough Start
 
-We are running local inference (think `Ollama` or `vLLM`) on one of our servers. To speed things up, we want our worker to always receive batches of 8 requests. A small service is needed that accumulates the requests and triggers the worker for the completion. Furthermore, it should store token usage per user in a database. Here is the solution we came up with late at night:
+Imagine we’re running local inference (think `Ollama` or `vLLM`) on one of our servers. To optimize performance, we want our worker to process batches of eight requests at a time. We also want the service to log token usage per user in a database. Here's how we might start:
 
 ```python
+# endpoints.py
 from fastapi import APIRouter, BackgroundTasks, FastAPI, Response, APIRouter
 from pydantic import BaseModel
 
@@ -54,23 +57,31 @@ async def post_job(completion: ComletionRequest):
 app.include_router(router)
 ```
 
-Doesn't look too bad? Except maybe now some questions pop up:
+This doesn’t look too bad at first. But as the application grows, issues emerge:
 
-How can we send the requests in batches to the worker? How can we test the endpoint without running `vLLM`? How can we test it without a running database? 
+- **Batching Requests**: How do we group requests for the worker?
+- **Testing Challenges**: How can we test without running `vLLM` or a database?
+- **Error Handling**: What happens if the worker fails?
 
-It seems that the external dependencies are a bit too tightly coupled. No interfaces to hide them behind which we could mock out at test time. All the logic is written in the `HTTP` handler function. The application is equivalent to the web server.
-
-But what if the web server would only be an implementation detail of our application? If it would only be a particular decision on how to offer the interface of our application to the user, which we could change at any point?
-
-Let us restart from scratch and see how hexagonal architecture helps us.
+The logic is tightly coupled to external dependencies, making it hard to test, debug, or scale. What if the web server were just an implementation detail? Let’s restart with Hexagonal Architecture.
 
 ### 2. The Wiring
 
-So how do we start? Normally, I'd advocate to get started with the heart of our application, our domain and business logic. For our example, that is the scheduler which batches the requests. It will be a fun little dive into `async` Python. But to not get hung up in all these exciting details, we start with a look at how everything is wired together. 
+So how do we start? Normally, I'd advocate to get started with the heart of our application. For this example, the domain logic batching requests for the worker, which we will encapsulate in the `Scheduler`.
 
-We don't have the scheduler yet, but we can already write the interface that it should offer. Given a prompt, it will return the completion and the number of tokens used.
+To no get hung up in all the (cool) details of the scheduler, we start with a look at how everything is wired together. Here’s our plan:
+
+1. Create a `SchedulerApi` interface to define how the scheduler behaves.
+2. Introduce a `Shell` class to expose the scheduler’s functionality via HTTP.
+3. Use `FastAPI` internally for HTTP routing (but keep it abstracted).
+4. Apply dependency injection for testing and flexibility.
+
+**Scheduler Interface**
+
+We start with the interface for the scheduler, which processes requests and returns completions.
 
 ```python
+# scheduler.py
 class CompletionResponse(NamedTuple):
 	completion: str
 	tokens: int
@@ -85,21 +96,15 @@ class SchedulerApi(Protocol):
     async def complete(self, request: CompletionRequest) -> CompletionResponse: ...
 ```
 
-We introduce a new class, the `Shell`, which purpose is to offer the scheduler interface via `HTTP`. Internally, it runs a `FastAPI` app, but this is an implementation detail fully encapsulated inside the `Shell`. Wondering about the name? A shell typically is a way to provide a user access to your system. The `Shell` takes a reference to the some `SchedulerApi` and an `AppConfig` and serves an [ASGI](https://asgi.readthedocs.io/en/latest/) compatible application:
+**Creating the Shell**
+
+The `Shell` serves as the boundary between our application and its users, providing an HTTP interface for the scheduler.
+
+It takes a reference to anything implementing `SchedulerApi` and an `AppConfig` and serves an [ASGI](https://asgi.readthedocs.io/en/latest/) compatible application.
 
 ```python
 # shell.py
 from uvicorn import Config, Server
-
-
-class AppConfig(NamedTuple):
-	host: str
-    port: int
-
-	@classmethod
-	def from_env():
-		# load the config from the environment
-		...
 
 
 class Shell:
@@ -111,19 +116,14 @@ class Shell:
         self.server: Server | None = None
 
     async def run(self) -> None:
-        config = Config(
-            app=self.app,
-            host=self.config.host,
-            port=self.config.port,
-            loop="asyncio",
-            lifespan="on",
-        )
+        config = Config(app=self.app, host=self.config.host, port=self.config.port)
         self.server = Server(config)
         await self.server.serve()
-
 ```
 
-This `ASGI` compatible application is built in `build_app`:
+**Encapsulating FastAPI**
+
+This `ASGI` compatible application is built in `build_app`. We will use `FastAPI`, but this is an implementation detail fully encapsulated inside the `Shell`.
 
 ```python
 # shell.py
@@ -136,34 +136,30 @@ def build_app(scheduler: SchedulerApi) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[dict]:
         yield {"scheduler": scheduler}
 
-    return FastAPI(lifespan=lifespan)
+    app = FastAPI(lifespan=lifespan)
+    app.include_router(routes())
+    return app1
 ```
 
-Here, we create a new `FastAPI` instance and put the scheduler into its lifetime state. The [ASGI specification](https://asgi.readthedocs.io/en/latest/specs/lifespan.html#lifespan-state) defines `lifespan.state` as
+The scheduler is put into the lifetime state of the `FastAPI` app. This is how we can make it available to requests.
 
-> An empty namespace where the application can persist state to be used when handling subsequent requests. The server will ensure that a _shallow copy_ of the namespace is passed into each subsequent request/response call into the application.
+The [ASGI specification](https://asgi.readthedocs.io/en/latest/specs/lifespan.html#lifespan-state) defines this state as
 
-This allows us to make the state available to requests while being generic about what we put in there. We have to define an extractor
+> an empty namespace where the application can persist state to be used when handling subsequent requests. The server will ensure that a _shallow copy_ of the namespace is passed into each subsequent request/response call into the application.
+
+**Dependency Injection**
+
+To inject the scheduler into the handler functions, we define a simple extractor:
 
 ```python
 def with_scheduler(request: Request) -> SchedulerApi:
     return request.state.scheduler
 ```
 
-which can then be requested with dependency injection:
+With this setup, handlers can access the scheduler through dependency injection:
 
 ```python
 # shell.py
-from pydantic import BaseModel
-from fastapi import Depends
-
-
-class CompletionRequest(BaseModel):
-	prompt: str
-	# skip auth for now and assume we get some user_id per request
-	user_id: int
-
-
 async def complete(
     request: CompletionRequest, scheduler: SchedulerApi = Depends(with_scheduler)
 ) -> str:
@@ -172,7 +168,7 @@ async def complete(
     return response.completion
 ```
 
-You might have already spotted it: We still need to add the routes to our app.
+You might have already spotted it - we still are missing the piece of code that builds the routing:
 `
 ```python
 # shell.py
@@ -185,19 +181,11 @@ def routes() -> APIRouter:
     router.add_api_route("/health", health)
     router.add_api_route("/complete", complete, methods=["POST"])
     return router
-
-
-def build_app(scheduler: SchedulerApi) -> FastAPI:
-    @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[ShellState]:
-        yield {"scheduler": scheduler}
-
-    app = FastAPI(lifespan=lifespan)
-    app.include_router(routes())
-    return app
 ```
 
-Now that everything is wired up, let's have a look at the tests that we used to drive this design. And guess what? We have already won the testing game. We don't need an actual scheduler to test any of our routes, but can just use a mock implementation:
+By defining clear boundaries and injecting dependencies, we create a flexible system that's easy to test and extend.
+
+By using a mock implementation for the scheduler, we can validate the HTTP route's behavior independently of the scheduler's actual implementation."
 
 ```python
 # shell_test.py
@@ -237,12 +225,11 @@ No matter how complicated our domain logic becomes, our `HTTP` tests do not care
 
 ### 3. Owning the Event Loop
 
-So how do we run this? We plug all of this together in the `Application`. Why? We are again jumping ahead here, but the `Scheduler` will have its own run method. We want to run both, `Scheduler` and `Shell` as cooperative tasks in the same event loop:
+Running multiple asynchronous components like the `Scheduler` and the `Shell` together requires an orchestration piece. To achieve this, we introduce the `Application` class, which owns the event loop and runs both components as cooperative tasks:
 
 ```python
+# app.py
 class App:
-    """Run the scheduler and the shell."""
-
     def __init__(self, config: AppConfig) -> None:
         self.config = config
 
@@ -255,16 +242,18 @@ class App:
             tg.create_task(self.shell.run())
 
 	def shutdown(self):
-		# here we would shutdown the shell and sheduler
+		"""Gracefully shut down the application."""
+		# Implement shutdown logic here
 ```
 
-Similar to `asyncio.gather`, a [task group](https://docs.python.org/3/library/asyncio-task.html#asyncio.TaskGroup) runs multiple task at the same time. But it also takes care of cancelling the other tasks when one of them raises an error.
+[Task groups](https://docs.python.org/3/library/asyncio-task.html#asyncio.TaskGroup) run multiple task together. But unlike `asyncio.gather` ,they also ensure cancelling of related tasks in the event of an error.
 
-Have you ever found it difficult to add periodically running tasks to your `FastAPI` application? Owning the event loop also makes this trivially easy: Add another task.
+Have you ever found it difficult to add periodically running tasks to your `FastAPI` application? Owning the event loop makes this trivially easy: Add another task to the task group.
 
 Now that we have done all the bootstrapping our main function becomes quite simple. It's purpose is to load the config and run the app:
 
 ```python
+# main.py
 import asyncio
 
 from dotenv import load_dotenv
@@ -287,12 +276,13 @@ if __name__ == "__main__":
 
 Let's recap: Normally, I would have suggested starting with the heart of our hexagon, the scheduler itself. This is the "business logic" we write and where we want to create something new. However, to first give you an overview of the wiring, we started with one of our adapters, the `Shell`. 
 
-But now, the time has come, for a small dive into `async` Python.
+But now the time has come for a small dive into `async` Python.
 ### 4. Finally, the Domain
 
 We have arrived at the heart of our application. Remember the interface for the `Scheduler` which we already introduced?
 
 ```python
+# scheduler.py
 from typing import NamedTuple, Protocol
 from pydantic import BaseModel
 
@@ -308,10 +298,11 @@ class CompletionResponse(NamedTuple):
 
 
 class SchedulerApi(Protocol):
-	    async def complete(self, request: CompletionRequest) -> CompletionResponse: ...
+	async def complete(self, request: CompletionRequest) -> CompletionResponse:
+		...
 ```
 
-Before starting to work on the `Scheduler`, we'll write down the interfaces that to the actual inference worker, which we will call the `WorkerApi`. It's very similar to the scheduler interface, but takes a batch of prompts and returns a batch of completions:
+To facilitate batch processing, the scheduler will communicate with a `WorkerApi`, an abstraction over the underlying inference system. It's very similar to the scheduler interface, but takes a batch of prompts and returns a batch of completions:
 
 ```python
 class WorkerApi(Protocol):
@@ -321,10 +312,11 @@ class WorkerApi(Protocol):
     Invocation could be over HTTP.
     """
 
-    async def complete(self, prompts: list[str]) -> list[CompletionResponse]: ...
+    async def complete(self, prompts: list[str]) -> list[CompletionResponse]:
+	    ...
 ```
 
-Now we turn to the `Scheduler`. It collects requests and, once it has collected a batch, sends them to the worker.
+Now we turn to the `Scheduler`. It it supposed to collect requests and, once it has accumulated eight of them, send them to the worker.
 
 To make our tests green, we start of with a simple implementation that just forwards each individual request directly to the worker:
 
@@ -342,7 +334,7 @@ class Scheduler(SchedulerApi):
 Notice how we can already set up a `SpyWorker` that offers the `WorkerApi` and test the scheduler?
 
 ```python
-# test_scheduler.py
+# scheduler_test.py
 import asyncio
 
 
@@ -354,7 +346,7 @@ class SpyWorker(WorkerApi):
     async def complete(self, prompts: list[str]) -> list[CompletionResponse]:
 	    self.counter += 1
         return [CompletionResponse(prompt, len(prompt)) for prompt in prompts]
-	
+
 
 async def test_scheduler_completes():
 	# Given a running scheduler
@@ -371,11 +363,14 @@ async def test_scheduler_completes():
 	assert worker.counter == 1
 ```
 
-However, the tests fail as the worker has been called eight times. If we want the `Scheduler` to send batches of say eight requests to the worker, we need to adapt our code. We append each incoming request to an internal list. The `run` method continuously checks if we have accumulated eight requests and then forwards them.
+We receive an `AssertionError` from the last line: The worker has been called eight times, instead of one. If we want the `Scheduler` to send batches of say eight requests to the worker, we need to adapt our code.
+
+In our next step, we append each incoming request to an internal list. The `run` method continuously checks if we have accumulated eight requests and then forwards them.
 
 ```python
 class Scheduler(SchedulerApi):
 	"""Batch completion jobs and send them to a worker."""
+
 	BATCH_SIZE = 8
 
     def __init__(self, worker: WorkerApi) -> None:
@@ -392,7 +387,7 @@ class Scheduler(SchedulerApi):
 			     self.incoming = []
 ```
 
-Surely enough, our tests are now failing. 
+Surely enough, our tests are still failing. 
 
 There are **two** things wrong with our implementation: First, we need a way to send the results back to the caller. And second, the scheduler should only be woken up once a new request is coming in. Otherwise the while loop will burn up all of our CPU and will never yield to other tasks.
 
@@ -429,7 +424,9 @@ class Scheduler(SchedulerApi):
 		        self.incoming = []
 ```
 
-That's a lot better. We use the future to communicate the result back to the caller. Now to the second problem. We need an `async` way to tell `scheduler.run` once a new request has been made. For this, we can use `asyncio.Queue`:
+That's a lot better. We use the future to communicate the result back to the caller. 
+
+Now to the second problem: We need an `async` way to tell `scheduler.run` that a new request is coming in. For this, we can use `asyncio.Queue`:
 
 ```python
 from asyncio import Future, Queue
@@ -463,7 +460,9 @@ class Scheduler(SchedulerApi):
 		        self.scheduled = []
 ```
 
-Now, the scheduler only gets woken up once a new request comes in. But we created an additional problem. If we have a worker that hangs forever (the great thing is that we can test with a `SaboteurWorker`), we block the entire loop of the scheduler. We need to adapt our run method to not wait for the result of the worker: 
+Now the scheduler only gets woken up once a new request comes in. But we created an additional problem:
+
+If we have a worker that hangs forever (the great thing is that we can test with a `SaboteurWorker`), we block the entire loop of the scheduler. We need to adapt our run method to not wait for the result of the worker: 
 
 ```python
 async def run():
@@ -483,7 +482,7 @@ async def complete_batch(self, tasks: list[CompletionTask]) -> None:
 
 Great. With just a few lines, we have updated the scheduler to run in the background, collect requests, send them to a worker, and give the results back.
 
-But of course, life is more complicated. We don't want clients to work forever in case no one else makes a request. So we need a timeout after which a completion to the worker is always scheduled. We introduce a `next_run` variable, which keeps track of the time of the next run. When receiving a task and no tasks are scheduled yet, we set the timeout as the current time plus some wait interval.
+But of course, life is more complicated. We don't want clients to wait forever in case no one else is making a request. So we need a timeout after which a completion to the worker is always scheduled. We introduce a `next_run` variable, which keeps track of the time of the next run. When receiving a task and no tasks are scheduled yet, we set the timeout as the current time plus some wait interval.
 
 There are now two cases where we schedule a run. In case we have reached our batch limit, or if one request has been waiting for at least `max_wait_time`.
 
@@ -511,7 +510,7 @@ async def run():
             self.next_run = sys.maxsize
 ```
 
-There are other possibilities on how to implement this. Instead of introducing `next_run`, we might also just always break every `100 ms` and check how long all scheduled requests have been waiting.
+There are other possibilities on how to implement this. Instead of introducing `next_run`, we could for example also break every `100 ms` and check how long all scheduled requests have been waiting.
 
 ### 5. The Repository Pattern
 
@@ -543,6 +542,7 @@ class Scheduler(SchedulerApi):
 Later, we might optimize this code to only make one database request per worker call. But this change is already enough such we can test that the repository has been called:
 
 ```python
+# scheduler_test.py
 class SpyRepository(Repository):
 	def __init__():
 		self.inserts = []
@@ -571,6 +571,7 @@ def test_repository_is_called():
 In production, we would probably use a `postgres` database and introduce a repository that owns the connection pool:
 
 ```python
+# repository.py
 from sqlalchemy.ext.asyncio import create_async_engine
 
 
@@ -587,6 +588,7 @@ class PostgresRepository(Repository):
 Note that compared to the very initial version, the connection pool now is not a global variable, but stored as a member variable in the `PostgresRepository`. We can test the `Scheduler` and the `Shell` with stub repositories in our tests, and only introduce the `postgres` when wiring everything up in the `Application`:
 
 ```python
+# app.py
 class Application:
     async def run(self) -> None:
         async with asyncio.TaskGroup() as tg:
@@ -600,4 +602,16 @@ class Application:
             tg.create_task(self.shell.run())
 ```
 
-You can find the full code for this tutorial here: www.github.com/moldhouse/hexagonal-fastapi 
+### 6. Errors
+
+One big topic we have not covered is non-happy code paths. Unsurprisingly, this is also an area where *Hexagonal Architecture* makes our life more happy. Similar to how we defined interfaces for the `Repository`, we can define a `RepositoryError` and introduce a `SaboteurRepository` in our tests to understand how the `Scheduler` should handle these errors. We might even introduce an `RecoverableRepositoryError` and assert that this is handled differently. And we can test that the `Shell` converts domain errors into the appropriate `HTTP`status codes.
+
+Did you notice that we have been using the same representation of `CompletionRequest` in the `Shell` and the `Scheduler`? As our application gets more complicated and the `Shell` data model becomes more concerned with parsing the `HTTP` request, these should diverge. No decision on any of the adapters should have an influence on your domain logic and entities. 
+
+### Conclusion
+
+Finally, you have made it past all the prose interrupted by a too many code blocks. I'm not hoping for your to go out there and start preaching *Hexagonal Architecture* or whatever new fancy named design pattern someone else has come up with. But I do hope you see there is a cost involved in not separating your domain logic from the connectors to external services, data sources and inputs. This cost is that you will always be afraid that swapping your web framework or database will cause weird side effects in some other parts of your codebase. You will always be wondering how that database error will propagate to your user (until you get woken up by a phone alert in the middle of the night). And your confidence in changes not having any side-effects will be lower.
+
+Start small, focus on the core domain, and gradually decouple components. The payoff in maintainability and happiness will be worth the effort.
+
+You can find the full code for this tutorial on [GitHub](www.github.com/moldhouse/hexagonal-fastapi).
