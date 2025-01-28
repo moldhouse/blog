@@ -14,7 +14,7 @@ Writing web servers in Python has never been easier. Import `fastapi`, hack toge
 
 Want to maintain state across requests? Or schedule periodic tasks? Suddenly, the elegant simplicity of your code devolves into a tangled mess. Debugging becomes harder, testing in isolation feels impossible, and concerns start blending into one another.
 
-The good news? Design patterns like [Hexagonal architecture](https://herbertograca.com/2017/09/14/ports-adapters-architecture/) can help. By separating your core domain logic from external dependencies like databases, web servers, and third-party services, you can write more maintainable and adaptable code.
+The good news? Design patterns like [Hexagonal Architecture](https://herbertograca.com/2017/09/14/ports-adapters-architecture/) can help. By separating your core domain logic from external dependencies like databases, web servers, and third-party services, you can write more maintainable and adaptable code.
 
 Do you really need these fancy design patterns? In the next chapters, we’ll explore the challenges of tightly coupled code and see how _Hexagonal Architecture_ addresses them.
 
@@ -620,3 +620,5 @@ But I do hope you see there is a cost involved in not separating your domain log
 Start small, focus on the core domain, and gradually decouple components. The payoff in maintainability and happiness will be worth the effort.
 
 Find the full code for this blog post on [GitHub](https://github.com/moldhouse/hexagonal-fastapi).
+
+This post was inspired by [this awesome article](https://www.howtocodeit.com/articles/master-hexagonal-architecture-rust) about *Hexagonal Architecture* and design patterns in Rust.
