@@ -1,7 +1,7 @@
 ---
 author: ["Moritz Althaus"]
 title: "Hexagonal FastAPI"
-date: "2024-12-29"
+date: "2025-01-28"
 summary: "Writing async web servers in Python is easy. Doing it in a maintainable, test-driven way is not. But hexagonal architecture is here to help."
 series: ["Themes Guide"]
 ShowToc: false
@@ -17,6 +17,7 @@ Want to maintain state across requests? Or schedule periodic tasks? Suddenly, th
 The good news? Design patterns like [Hexagonal architecture](https://herbertograca.com/2017/09/14/ports-adapters-architecture/) can help. By separating your core domain logic from external dependencies like databases, web servers, and third-party services, you can write more maintainable and adaptable code.
 
 Do you really need these fancy design patterns? In the next chapters, we’ll explore the challenges of tightly coupled code and see how _Hexagonal Architecture_ addresses them.
+
 ### 1. A Rough Start
 
 Imagine we’re running local inference (think `Ollama` or `vLLM`) on one of our servers. To optimize performance, we want our worker to process batches of eight requests at a time. We also want the service to log token usage per user in a database. Here's how we might start:
