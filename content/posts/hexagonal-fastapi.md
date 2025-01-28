@@ -615,7 +615,7 @@ Did you notice that we have been using the same representation of `CompletionReq
 
 You have made it through a blog post which arguably turned a bit too long. I'm not hoping for your to go out there and start preaching *Hexagonal Architecture* or whatever new fancy named design pattern someone else has come up with.
 
-But I do hope you see there is a cost involved in not separating your domain logic from the connectors to external services, data sources and inputs. This cost is that you will always be afraid that swapping your web framework or database will cause side effects in other parts of your codebase. You will always be wondering how that database error will propagate to your user (until you find out by getting woken up by a phone alert in the middle of the night). And your confidence in your chances will be lower, preventing you from fast and frequent deploys.
+But I do hope you see there is a cost involved in not separating your domain logic from the connectors to external services, data sources and inputs. This cost is that you will always be afraid that swapping your web framework or database will cause side effects in other parts of your codebase. You will always be wondering how that database error will propagate to your user (until you find out by getting woken up by a phone alert in the middle of the night). And your confidence in your changes will be lower, preventing you from fast and frequent deploys.
 
 Start small, focus on the core domain, and gradually decouple components. The payoff in maintainability and happiness will be worth the effort.
 
