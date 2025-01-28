@@ -72,7 +72,7 @@ The logic is tightly coupled to external dependencies, making it hard to test, d
 
 Normally, I'd advocate to get started with the central part of our application, the domain logic. For our example, this is the batching of requests for the worker, which we will encapsulate in the `Scheduler`.
 
-To no get hung up in all the (cool) details of the scheduler, we will start with a look at how everything is wired together. Here’s our plan:
+To not get hung up in all the (cool) details of the scheduler, we will start with a look at how everything is wired together. Here’s our plan:
 
 1. Create a `SchedulerApi` interface to define what we expect from the scheduler.
 2. Introduce a `Shell` class to expose the scheduler’s functionality via HTTP.
