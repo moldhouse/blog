@@ -17,14 +17,13 @@ Want to maintain state across requests? Or schedule periodic tasks? Suddenly, th
 The good news? Design patterns like [Hexagonal Architecture](https://herbertograca.com/2017/09/14/ports-adapters-architecture/) can help. By separating your core domain logic from external dependencies like databases, web servers, and third-party services, you can write more maintainable and adaptable code.
 
 Do you really need these fancy design patterns? In the next chapters, we’ll explore the challenges of tightly coupled code and see how _Hexagonal Architecture_ addresses them.
-
 ### 1. A Rough Start
 
 Imagine we’re running local inference (think `Ollama` or `vLLM`) on one of our servers. To optimize performance, we want our worker to process batches of eight requests at a time. We also want the service to log token usage per user in a database. Here's how we might start:
 
 ```python
 # endpoints.py
-from fastapi import APIRouter, BackgroundTasks, FastAPI, APIRouter
+from fastapi import APIRouter, BackgroundTasks, FastAPI
 from pydantic import BaseModel
 
 
@@ -42,7 +41,7 @@ class CompletionRequest(BaseModel):
 	
 
 @router.post("/completion")
-async def post_job(completion: ComletionRequest):
+async def post_job(completion: CompletionRequest):
 	# vllm running locally exposed via http
 	data = {"prompts": [completion.prompt]}
 	url = "http://localhost:8000/generate"
@@ -143,7 +142,7 @@ def build_app(scheduler: SchedulerApi) -> FastAPI:
 
     app = FastAPI(lifespan=lifespan)
     app.include_router(routes())
-    return app1
+    return app
 ```
 
 By putting the scheduler into the lifetime state of the `FastAPI` app we make it available to requests handlers.
