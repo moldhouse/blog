@@ -14,12 +14,13 @@ Writing web servers in Python has never been easier. Import `fastapi`, hack toge
 
 Want to maintain state across requests? Or schedule periodic tasks? Suddenly, the elegant simplicity of your code devolves into a tangled mess. Debugging becomes harder, testing in isolation feels impossible, and concerns start blending into one another.
 
-The good news? Design patterns like [Hexagonal Architecture](https://herbertograca.com/2017/09/14/ports-adapters-architecture/) can help. By separating your core domain logic from external dependencies like databases, web servers, and third-party services, you can write more maintainable and adaptable code.
+The good news? Design patterns like [Hexagonal Architecture](https://herbertograca.com/2017/09/14/ports-adapters-architecture/) and the [Actor model](https://en.wikipedia.org/wiki/Actor_model) can help. By separating your core domain logic from external dependencies like databases, web servers, and third-party services, you can write more maintainable and adaptable code.
 
 Do you really need these fancy design patterns? In the next chapters, we’ll explore the challenges of tightly coupled code and see how _Hexagonal Architecture_ addresses them.
+
 ### 1. A Rough Start
 
-Imagine we’re running local inference (think `Ollama` or `vLLM`) on one of our servers. To optimize performance, we want our worker to process batches of eight requests at a time. We also want the service to log token usage per user in a database. Here's how we might start:
+Imagine we’re running LLM inference (think `Ollama` or `vLLM`) on one of our servers. To optimize performance, we want our worker to process batches of eight requests at a time. We also want the service to log token usage per user in a database. Here's how we might start:
 
 ```python
 # endpoints.py
