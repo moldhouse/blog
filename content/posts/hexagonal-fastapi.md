@@ -418,7 +418,7 @@ class Scheduler(SchedulerApi):
 		while True:
 			if len(self.incoming) == self.BATCH_SIZE:
 				prompts = [task.prompt for task in self.incoming]
-				futures = [task.future for t in self.incoming]
+				futures = [task.future for task in self.incoming]
 		        results = await self.worker.complete(prompts)
 		        for future, result in zip(futures, results):
 		            future.set_result(result)
@@ -454,7 +454,7 @@ class Scheduler(SchedulerApi):
 			self.scheduled.append(task)
 			if len(self.scheduled) == self.BATCH_SIZE:
 				prompts = [task.prompt for task in self.incoming]
-				futures = [task.future for t in self.incoming]
+				futures = [task.future for task in self.incoming]
 		        results = await self.worker.complete(prompts)
 		        for future, result in zip(futures, results):
 		            future.set_result(result)
