@@ -384,10 +384,10 @@ class Scheduler(SchedulerApi):
         self.incoming.append(prompt)
 	
     async def run():
-	     while True:
-		     if len(self.incoming) == self.BATCH_SIZE:
-			     await self.worker.complete(self.incoming)
-			     self.incoming = []
+	    while True:
+		    if len(self.incoming) == self.BATCH_SIZE:
+			    await self.worker.complete(self.incoming)
+			    self.incoming = []
 ```
 
 Surely enough, our tests are still failing. 
@@ -427,7 +427,7 @@ class Scheduler(SchedulerApi):
 		        self.incoming = []
 ```
 
-That's a lot better. We use the Future to communicate the result back to the caller. 
+That's a lot better. We use the Future to communicate the result back to the caller.
 
 Now to the second problem: We need an `async` way to tell `scheduler.run` that a new request is coming in. For this, we can use `asyncio.Queue`:
 
@@ -463,7 +463,12 @@ class Scheduler(SchedulerApi):
 		        self.scheduled = []
 ```
 
-Now the scheduler only gets woken up once a new request comes in. But we created an additional problem:
+Now the scheduler only gets woken up once a new request comes in.
+Did you notice that a bit of an Actor pattern sneaked in?
+The scheduler exposes an API which uses an async queue to communicate with the run method.
+The run method itself is could be running as a separate task.
+
+But we created an additional problem:
 
 If we have a worker that hangs forever (the great thing is that we can test with a `SaboteurWorker`), we block the entire loop of the scheduler. We need to adapt our run method to not wait for the result of the worker: 
 
