@@ -2,7 +2,7 @@
 author: ["Moritz Althaus"]
 title: "Hexagonal FastAPI"
 date: "2025-01-28"
-summary: "Writing async web servers in Python is easy. Doing it in a maintainable, test-driven way is not. But hexagonal architecture is here to help."
+summary: "Writing async web servers in Python is easy. Doing it in a maintainable, test-driven way is not. But hexagonal architecture and the actor model are here to help."
 series: ["Themes Guide"]
 ShowToc: false
 cover:
