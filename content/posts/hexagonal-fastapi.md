@@ -174,7 +174,7 @@ async def complete(
 ```
 
 You might have already spotted it - we still are missing the piece of code that builds the routing:
-`
+
 ```python
 # shell.py
 def health() -> str:
