@@ -1,6 +1,6 @@
 {{ define "main" }}
   {{ with resources.Get "images/lake.jpg" }}
-  {{ $photo := .Resize "1360x jpg q85" }}
+  {{ $photo := .Resize "1200x jpg q85" }}
   <figure class="home-photo">
     <img src="{{ $photo.RelPermalink }}" alt="Lake and birch trees" width="{{ $photo.Width }}" height="{{ $photo.Height }}">
   </figure>
@@ -10,7 +10,7 @@
   {{ .Content }}
 </div>
 
-{{ $posts := where .Site.RegularPages "Section" "posts" }}
+{{ $posts := (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
 {{ if $posts }}
 <section class="home-writing">
   <h2>Writing</h2>

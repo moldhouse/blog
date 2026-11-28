@@ -13,6 +13,8 @@ disableKinds:
 outputs:
   home:
     - HTML
+  section:
+    - HTML
     - RSS
 
 menu:
