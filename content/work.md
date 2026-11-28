@@ -14,7 +14,7 @@ description: "Experience, publications, and master's thesis of Moritz Althaus."
   <li>
     <span class="item-title">Co-founder, <a href="https://www.weglide.org">WeGlide</a></span>
     <span class="item-sub"> · 2020</span>
-    <p class="item-desc">Gliding platform for uploading, scoring, and analyzing cross-country flights.</p>
+    <p class="item-desc">Gliding platform for uploading, scoring, and analyzing cross-country flights. Started as a hobby project, now a team of six with &gt;20k active users. It was fun solving technical problems and figuring out the product at the same time - learned a lot about shipping stuff.</p>
   </li>
 </ul>
 
