@@ -1,9 +1,9 @@
-# Blog
+# moldhouse.de
 
-Currently hosted by [GitHub Pages](https://moldhouse.github.io/blog).
+Personal homepage and blog of Moritz Althaus, built with Hugo and hosted on GitHub Pages.
 
 ## Develop
 
 ```sh
-hugo serve
+hugo server
 ```
