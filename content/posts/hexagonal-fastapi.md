@@ -3,11 +3,8 @@ author: ["Moritz Althaus"]
 title: "Hexagonal FastAPI"
 date: "2025-01-28"
 summary: "Writing async web servers in Python is easy. Doing it in a maintainable, test-driven way is not. But hexagonal architecture and the actor model are here to help."
-series: ["Themes Guide"]
-ShowToc: false
 cover:
   image: images/hexagonal.webp
-TocOpen: true
 ---
 
 Writing web servers in Python has never been easier. Import `fastapi`, hack together some handler code, and off you go. For simple request-based workflows, this works just fine. But Python applications quickly become more complex than your typical tutorial.
@@ -36,25 +33,25 @@ engine = create_engine("postgresql+psycopg2://me@localhost/mydb", pool_size=5)
 
 
 class CompletionRequest(BaseModel):
-	prompt: str
-	# skip auth for now and assume we get some user_id per request
-	user_id: int
-	
+    prompt: str
+    # skip auth for now and assume we get some user_id per request
+    user_id: int
+
 
 @router.post("/completion")
 async def post_job(completion: CompletionRequest):
-	# vllm running locally exposed via http
-	data = {"prompts": [completion.prompt]}
-	url = "http://localhost:8000/generate"
-	response = requests.post(url, json=data)["completions"].json()[0]
-	tokens = response["tokens"]["total_tokens"]
+    # vllm running locally exposed via http
+    data = {"prompts": [completion.prompt]}
+    url = "http://localhost:8000/generate"
+    response = requests.post(url, json=data)["completions"].json()[0]
+    tokens = response["tokens"]["total_tokens"]
 
-	# insert token usage
-	query = "INSERT INTO completions VALUES (:user_id, :tokens)"
-	with engine.connect() as conn:
-		conn.execute(query, {"user_id": user_id, "tokens": tokens})
-	
-	return response["text"]
+    # insert token usage
+    query = "INSERT INTO completions VALUES (:user_id, :tokens)"
+    with engine.connect() as conn:
+        conn.execute(query, {"user_id": user_id, "tokens": tokens})
+
+    return response["text"]
 
 
 app.include_router(router)
@@ -86,8 +83,8 @@ We start with the interface for the scheduler, which processes requests and retu
 ```python
 # scheduler.py
 class CompletionResponse(NamedTuple):
-	completion: str
-	tokens: int
+    completion: str
+    tokens: int
 
 
 class CompletionRequest(BaseModel):
@@ -105,7 +102,7 @@ We don't think about an actual implementation yet, but rather about the input an
 
 By providing an HTTP interface for the scheduler, the `Shell` serves as the boundary between our application and its users.
 
-It takes a reference to anything implementing `SchedulerApi` and a `AppConfig` and serves an [ASGI](https://asgi.readthedocs.io/en/latest/) compatible application.
+It takes a reference to anything implementing `SchedulerApi` and an `AppConfig` and serves an [ASGI](https://asgi.readthedocs.io/en/latest/) compatible application.
 
 ```python
 # shell.py
@@ -133,7 +130,7 @@ This `ASGI` compatible application is built in `build_app`. We will use `FastAPI
 ```python
 # shell.py
 from contextlib import asynccontextmanager
-from fastapi import FastApi
+from fastapi import FastAPI
 
 
 def build_app(scheduler: SchedulerApi) -> FastAPI:
@@ -146,7 +143,7 @@ def build_app(scheduler: SchedulerApi) -> FastAPI:
     return app
 ```
 
-By putting the scheduler into the lifetime state of the `FastAPI` app we make it available to requests handlers.
+By putting the scheduler into the lifetime state of the `FastAPI` app we make it available to request handlers.
 
 The [ASGI specification](https://asgi.readthedocs.io/en/latest/specs/lifespan.html#lifespan-state) defines this lifetime state as
 
@@ -168,7 +165,7 @@ With this setup, handlers can access the scheduler through dependency injection:
 async def complete(
     request: CompletionRequest, scheduler: SchedulerApi = Depends(with_scheduler)
 ) -> str:
-	# handle incoming completion requests
+    # handle incoming completion requests
     response = await scheduler.complete(request)
     return response.completion
 ```
@@ -198,13 +195,13 @@ from src.shell import build_app
 
 
 class SpyScheduler(SchedulerApi):
-	"""Keep track of any incoming completion requests"""
+    """Keep track of any incoming completion requests"""
     def __init__(self) -> None:
         self.requests: list[CompletionRequest] = []
 
     async def complete(self, request: CompletionRequest) -> CompletionResponse:
-        self.requests.append(prompt)
-        return CompletionResponse(completion=prompt, tokens=len(prompt))
+        self.requests.append(request)
+        return CompletionResponse(completion=request.prompt, tokens=len(request.prompt))
 
 
 def test_complete():
@@ -214,7 +211,7 @@ def test_complete():
 
     # When we call the jobs route
     with TestClient(app) as client:
-	    body = {"prompt": "hello", "user_id": 1}
+        body = {"prompt": "hello", "user_id": 1}
         response = client.post("/complete", json=body)
 
     # Then we get a 200 response and the scheduler has been called
@@ -243,16 +240,16 @@ class App:
             tg.create_task(self.scheduler.run())
             tg.create_task(self.shell.run())
 
-	def shutdown(self):
-		"""Gracefully shut down the application."""
-		# Implement shutdown logic here
+    def shutdown(self):
+        """Gracefully shut down the application."""
+        # Implement shutdown logic here
 ```
 
-Python [task groups](https://docs.python.org/3/library/asyncio-task.html#asyncio.TaskGroup) run multiple task together. But unlike `asyncio.gather` , they also ensure cancelling of related tasks in the event of an error.
+Python [task groups](https://docs.python.org/3/library/asyncio-task.html#asyncio.TaskGroup) run multiple tasks together. But unlike `asyncio.gather`, they also ensure cancelling of related tasks in the event of an error.
 
 Have you ever found it difficult to add periodically running tasks to your `FastAPI` application? Owning the event loop makes this trivially easy: Add another task to the task group which loops over an async sleep.
 
-Now that we have done all the bootstrapping, our main function becomes quite simple. It's purpose is to load the config and run the app:
+Now that we have done all the bootstrapping, our main function becomes quite simple. Its purpose is to load the config and run the app:
 
 ```python
 # main.py
@@ -276,7 +273,7 @@ if __name__ == "__main__":
 
 ```
 
-Let's recap: While we have not worked on the scheduler itself, we have defined an interface of the functionality it should offer, and have implemented a web server that can serve this interface. So rather then with the core of the hexagon, we started with an adapter.
+Let's recap: While we have not worked on the scheduler itself, we have defined an interface of the functionality it should offer, and have implemented a web server that can serve this interface. So rather than with the core of the hexagon, we started with an adapter.
 
 ### 4. Finally, the Domain
 
@@ -301,8 +298,8 @@ class CompletionResponse(NamedTuple):
 
 
 class SchedulerApi(Protocol):
-	async def complete(self, request: CompletionRequest) -> CompletionResponse:
-		...
+    async def complete(self, request: CompletionRequest) -> CompletionResponse:
+        ...
 ```
 
 To facilitate batch processing, the scheduler will communicate with a `WorkerApi`, an abstraction over the underlying inference. It's very similar to the scheduler interface, but takes a batch of prompts and returns a batch of completions:
@@ -316,12 +313,12 @@ class WorkerApi(Protocol):
     """
 
     async def complete(self, prompts: list[str]) -> list[CompletionResponse]:
-	    ...
+        ...
 ```
 
-Now we turn to the `Scheduler`. It it supposed to collect requests and, once it has accumulated eight of them, send them to the worker.
+Now we turn to the `Scheduler`. It is supposed to collect requests and, once it has accumulated eight of them, send them to the worker.
 
-To make our tests green, we start of with a simple implementation that just forwards each individual request directly to the worker:
+To make our tests green, we start off with a simple implementation that just forwards each individual request directly to the worker:
 
 ```python
 class Scheduler(SchedulerApi):
@@ -331,7 +328,7 @@ class Scheduler(SchedulerApi):
         self.worker = worker
 
     async def complete(self, prompt: str) -> CompletionResponse:
-        return self.worker.complete([prompt])[0]
+        return (await self.worker.complete([prompt]))[0]
 ```
 
 Notice how we can already set up a `SpyWorker` that offers the `WorkerApi` and test the scheduler?
@@ -344,26 +341,26 @@ import asyncio
 class SpyWorker(WorkerApi):
     """Stub worker implementation that returns the prompt as the completion."""
     def __init__(self):
-	    self.counter = 0
+        self.counter = 0
 
     async def complete(self, prompts: list[str]) -> list[CompletionResponse]:
-	    self.counter += 1
+        self.counter += 1
         return [CompletionResponse(prompt, len(prompt)) for prompt in prompts]
 
 
 async def test_scheduler_completes():
-	# Given a running scheduler
-	worker = SpyWorker
-	scheduler = Scheduler(worker)
-	loop = asyncio.get_event_loop()
+    # Given a running scheduler
+    worker = SpyWorker()
+    scheduler = Scheduler(worker)
+    loop = asyncio.get_event_loop()
     task = loop.create_task(scheduler.run())
 
-	# When doing 8 completion request
-	result = await asyncio.gather([scheduler.complete("Hi") for _ in range(8)])
-	
-	# Then the prompt is returned, and the scheduler has only been called once
-	result[0].completion == "Hi"
-	assert worker.counter == 1
+    # When doing 8 completion request
+    result = await asyncio.gather(*[scheduler.complete("Hi") for _ in range(8)])
+
+    # Then the prompt is returned, and the scheduler has only been called once
+    assert result[0].completion == "Hi"
+    assert worker.counter == 1
 ```
 
 We receive an `AssertionError` from the last line: The worker has been called eight times, instead of one time. If we want the `Scheduler` to send batches of say eight requests to the worker, we need to adapt our code.
@@ -372,9 +369,9 @@ If we want to send batches, we need some internal state to buffer requests. For 
 
 ```python
 class Scheduler(SchedulerApi):
-	"""Batch completion jobs and send them to a worker."""
+    """Batch completion jobs and send them to a worker."""
 
-	BATCH_SIZE = 8
+    BATCH_SIZE = 8
 
     def __init__(self, worker: WorkerApi) -> None:
         self.incoming: list[str] = []
@@ -382,12 +379,12 @@ class Scheduler(SchedulerApi):
 
     async def complete(self, prompt: str) -> CompletionResponse:
         self.incoming.append(prompt)
-	
-    async def run():
-	    while True:
-		    if len(self.incoming) == self.BATCH_SIZE:
-			    await self.worker.complete(self.incoming)
-			    self.incoming = []
+
+    async def run(self):
+        while True:
+            if len(self.incoming) == self.BATCH_SIZE:
+                await self.worker.complete(self.incoming)
+                self.incoming = []
 ```
 
 Surely enough, our tests are still failing. 
@@ -403,28 +400,28 @@ class CompletionTask(NamedTuple):
 
 
 class Scheduler(SchedulerApi):
-	"""Batch completion jobs and send them to a worker."""
-	BATCH_SIZE = 8
-	
+    """Batch completion jobs and send them to a worker."""
+    BATCH_SIZE = 8
+
     def __init__(self, worker: WorkerApi) -> None:
         self.incoming: list[CompletionTask] = []
         self.worker = worker
-        
+
     async def complete(self, prompt: str) -> CompletionResponse:
-        future: Future[WorkerResponse] = Future()
+        future: Future[CompletionResponse] = Future()
         self.incoming.append(CompletionTask(prompt, future))
         return await future
 
-	async def run():
-		while True:
-			if len(self.incoming) == self.BATCH_SIZE:
-				prompts = [task.prompt for task in self.incoming]
-				futures = [task.future for task in self.incoming]
-		        results = await self.worker.complete(prompts)
-		        for future, result in zip(futures, results):
-		            future.set_result(result)
-		        
-		        self.incoming = []
+    async def run(self):
+        while True:
+            if len(self.incoming) == self.BATCH_SIZE:
+                prompts = [task.prompt for task in self.incoming]
+                futures = [task.future for task in self.incoming]
+                results = await self.worker.complete(prompts)
+                for future, result in zip(futures, results):
+                    future.set_result(result)
+
+                self.incoming = []
 ```
 
 That's a lot better. We use the Future to communicate the result back to the caller.
@@ -436,51 +433,51 @@ from asyncio import Future, Queue
 
 
 class Scheduler(SchedulerApi):
-	"""Batch completion jobs and send them to a worker."""
-	BATCH_SIZE = 8
-	
+    """Batch completion jobs and send them to a worker."""
+    BATCH_SIZE = 8
+
     def __init__(self, worker: WorkerApi) -> None:
         self.incoming: Queue[CompletionTask] = Queue()
         self.scheduled: list[CompletionTask] = []
         self.worker = worker
-        
+
     async def complete(self, prompt: str) -> CompletionResponse:
-        future: Future[WorkerResponse] = Future()
-        self.incoming.append(CompletionTask(prompt, future))
+        future: Future[CompletionResponse] = Future()
+        await self.incoming.put(CompletionTask(prompt, future))
         return await future
 
-	async def run():
-		while True:
-			task = await self.incoming.get()
-			self.scheduled.append(task)
-			if len(self.scheduled) == self.BATCH_SIZE:
-				prompts = [task.prompt for task in self.incoming]
-				futures = [task.future for task in self.incoming]
-		        results = await self.worker.complete(prompts)
-		        for future, result in zip(futures, results):
-		            future.set_result(result)
-		        
-		        self.scheduled = []
+    async def run(self):
+        while True:
+            task = await self.incoming.get()
+            self.scheduled.append(task)
+            if len(self.scheduled) == self.BATCH_SIZE:
+                prompts = [task.prompt for task in self.scheduled]
+                futures = [task.future for task in self.scheduled]
+                results = await self.worker.complete(prompts)
+                for future, result in zip(futures, results):
+                    future.set_result(result)
+
+                self.scheduled = []
 ```
 
 Now the scheduler only gets woken up once a new request comes in.
 Did you notice that a bit of an Actor pattern sneaked in?
 The scheduler exposes an API which uses an async queue to communicate with the run method.
-The run method itself is could be running as a separate task.
+The run method itself could be running as a separate task.
 
 But we created an additional problem:
 
 If we have a worker that hangs forever (the great thing is that we can test with a `SaboteurWorker`), we block the entire loop of the scheduler. We need to adapt our run method to not wait for the result of the worker: 
 
 ```python
-async def run():
-	while True:
-		task = await self.incoming.get()
-		self.scheduled.append(task)
-		if len(self.scheduled) == self.BATCH_SIZE:
-			asyncio.create_task(self.complete_batch(self.incoming))
-			self.scheduled = []
-		    
+async def run(self):
+    while True:
+        task = await self.incoming.get()
+        self.scheduled.append(task)
+        if len(self.scheduled) == self.BATCH_SIZE:
+            asyncio.create_task(self.complete_batch(self.scheduled))
+            self.scheduled = []
+
 async def complete_batch(self, tasks: list[CompletionTask]) -> None:
     """Complete a batch of tasks and send the result to the caller."""
     results = await self.worker.complete([t.prompt for t in tasks])
@@ -495,7 +492,7 @@ But as always, life is more complicated. We don't want clients to wait forever i
 There are two cases where we schedule a run: In case we have reached our batch limit and if one request has been waiting for at least `max_wait_time`.
 
 ```python
-async def run():
+async def run(self):
     loop = asyncio.get_running_loop()
     self.next_run = sys.maxsize
 
@@ -504,7 +501,7 @@ async def run():
             async with asyncio.timeout_at(self.next_run):
                 task = await self.incoming.get()
 
-			if len(self.scheduled) == 0:
+            if len(self.scheduled) == 0:
                 self.next_run = loop.time() + self.MAX_WAIT_TIME
             self.scheduled.append(task)
         except asyncio.TimeoutError:
@@ -540,40 +537,40 @@ class Scheduler(SchedulerApi):
         self.repository = repository
         ...
 
-	async def complete_batch(self, tasks: list[CompletionTask]) -> None:
+    async def complete_batch(self, tasks: list[CompletionTask]) -> None:
         results = await self.worker.complete([task.request.prompt for task in tasks])
         for task, result in zip(tasks, results):
             task.future.set_result(result)
             await self.repository.store_token_usage(task.request.user_id, result.tokens)
 ```
 
-Later, we might optimize this code to only make one database request per worker call. But this change is already enough such we can test that the repository has been called:
+Later, we might optimize this code to only make one database request per worker call. But this change is already enough so we can test that the repository has been called:
 
 ```python
 # scheduler_test.py
 class SpyRepository(Repository):
-	def __init__():
-		self.inserts = []
+    def __init__(self):
+        self.inserts = []
 
     async def store_token_usage(self, user_id: int, tokens: int) -> None:
         self.inserts.append((user_id, tokens))
 
 
-def test_repository_is_called():
-	# Given a scheduler with a SpyRepository
-	repository = SpyRepository()
-	scheduler = Scheduler(repository=repository, ...)
-	
-	loop = asyncio.get_event_loop()
-	loop.run_task(scheduler.run())
+async def test_repository_is_called():
+    # Given a scheduler with a SpyRepository
+    repository = SpyRepository()
+    scheduler = Scheduler(repository=repository, ...)
+
+    loop = asyncio.get_event_loop()
+    loop.create_task(scheduler.run())
 
     # When a completion is requested
     request = CompletionRequest(prompt="prompt", user_id=1)
     await scheduler.complete(request)
 
-	# Then the repository has been invoked
-	assert repository.inserts == [(1, len("prompt"))]
-	
+    # Then the repository has been invoked
+    assert repository.inserts == [(1, len("prompt"))]
+
 ```
 
 In production, we would probably use a `postgres` database and introduce a repository that owns the connection pool:
@@ -589,7 +586,7 @@ class PostgresRepository(Repository):
 
     async def store_token_usage(self, user_id: int, tokens: int) -> None:
         async with self.engine.begin() as connection:
-	        stmt = "INSERT INTO token_usage (user_id, tokens) VALUES ($1, $2)"
+            stmt = "INSERT INTO token_usage (user_id, tokens) VALUES ($1, $2)"
             await connection.execute(stmt, user_id, tokens)
 ```
 
@@ -612,13 +609,13 @@ class Application:
 
 ### 6. Errors
 
-One big topic we have not covered is *non-happy* code paths. Unsurprisingly, this is also an area where *Hexagonal Architecture* makes our life more happy. Similar to how we defined interfaces for the `Repository`, we can define a `RepositoryError` and introduce a `SaboteurRepository` in our tests to understand how the `Scheduler` should handle these errors. We might even introduce an `RecoverableRepositoryError` and assert that this is handled differently. And we can test that the `Shell` converts domain errors into the appropriate `HTTP`status codes.
+One big topic we have not covered is *non-happy* code paths. Unsurprisingly, this is also an area where *Hexagonal Architecture* makes our life more happy. Similar to how we defined interfaces for the `Repository`, we can define a `RepositoryError` and introduce a `SaboteurRepository` in our tests to understand how the `Scheduler` should handle these errors. We might even introduce a `RecoverableRepositoryError` and assert that this is handled differently. And we can test that the `Shell` converts domain errors into the appropriate `HTTP` status codes.
 
 Did you notice that we have been using the same representation of `CompletionRequest` in the `Shell` and the `Scheduler`? As our application gets more complex, the `CompletionRequest` might become more concerned with parsing the `HTTP` request. In this case, these two representations should diverge. No decision in any of the adapters should influence your domain logic and entities. 
 
 ### Conclusion
 
-You have made it through a blog post which arguably turned a bit too long. I'm not hoping for your to go out there and start preaching *Hexagonal Architecture* or whatever new fancy named design pattern someone else has come up with.
+You have made it through a blog post which arguably turned a bit too long. I'm not hoping for you to go out there and start preaching *Hexagonal Architecture* or whatever new fancy named design pattern someone else has come up with.
 
 But I do hope you see there is a cost involved in not separating your domain logic from the connectors to external services, data sources and inputs. This cost is that you will always be afraid that swapping your web framework or database will cause side effects in other parts of your codebase. You will always be wondering how that database error will propagate to your user (until you find out by getting woken up by a phone alert in the middle of the night). And your confidence in your changes will be lower, preventing you from fast and frequent deploys.
 
