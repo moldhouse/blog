@@ -1,0 +1,21 @@
+<header class="site-header">
+  {{ if .IsHome -}}
+  <h1 class="site-name"><a href="{{ "/" | relURL }}">{{ .Site.Title }}</a></h1>
+  {{- else -}}
+  <a class="site-name" href="{{ "/" | relURL }}">{{ .Site.Title }}</a>
+  {{- end }}
+  <nav class="site-nav" aria-label="Primary">
+    {{ $current := . }}
+    {{ range .Site.Menus.main }}
+      {{ $isActive := false }}
+      {{ if eq .URL "/" }}
+        {{ $isActive = $current.IsHome }}
+      {{ else if eq .URL "/posts/" }}
+        {{ $isActive = or (eq $current.Section "posts") (eq $current.RelPermalink "/posts/") }}
+      {{ else }}
+        {{ $isActive = eq $current.RelPermalink .URL }}
+      {{ end }}
+      <a href="{{ .URL | relURL }}"{{ if $isActive }} class="active" aria-current="page"{{ end }}>{{ .Name }}</a>
+    {{ end }}
+  </nav>
+</header>

@@ -1,0 +1,27 @@
+{{ define "main" }}
+  {{ with resources.Get "images/lake.jpg" }}
+  {{ $photo := .Resize "1360x jpg q85" }}
+  <figure class="home-photo">
+    <img src="{{ $photo.RelPermalink }}" alt="Lake and birch trees" width="{{ $photo.Width }}" height="{{ $photo.Height }}">
+  </figure>
+  {{ end }}
+
+<div class="prose">
+  {{ .Content }}
+</div>
+
+{{ $posts := where .Site.RegularPages "Section" "posts" }}
+{{ if $posts }}
+<section class="home-writing">
+  <h2>Writing</h2>
+  <ul class="clean">
+    {{ range first 5 $posts }}
+    <li class="entry-row">
+      <time class="entry-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}
+{{ end }}

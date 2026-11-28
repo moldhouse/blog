@@ -1,0 +1,8 @@
+<footer class="site-footer">
+  <span>&copy; {{ now.Year }} {{ .Site.Params.author }}</span>
+  <span class="footer-links">
+    <a href="{{ .Site.Params.github }}" rel="me">GitHub</a>
+    {{ with .Site.Params.twitter }}<a href="{{ . }}" rel="me">Twitter</a>{{ end }}
+    <a href="{{ .Site.Params.weglide }}" rel="me">WeGlide</a>
+  </span>
+</footer>

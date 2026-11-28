@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{- $pageTitle := .Site.Title -}}
+  {{- if not .IsHome }}{{ $pageTitle = printf "%s — %s" .Title .Site.Title }}{{ end -}}
+  {{- $desc := .Site.Params.description -}}
+  {{- with .Description }}{{ $desc = . }}{{ else }}{{ with .Params.summary }}{{ $desc = . }}{{ end }}{{ end -}}
+  {{- $ogImage := "" -}}
+  {{- if .IsHome -}}
+    {{- with resources.Get "images/lake.jpg" -}}
+      {{- $ogImage = (.Resize "1200x jpg q85").Permalink -}}
+    {{- end -}}
+  {{- else if .Params.cover.image -}}
+    {{- with resources.Get .Params.cover.image -}}
+      {{- $ogImage = .Permalink -}}
+    {{- end -}}
+  {{- end -}}
+  <title>{{ $pageTitle }}</title>
+  <meta name="description" content="{{ $desc }}">
+  <meta name="author" content="{{ .Site.Params.author }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:site_name" content="{{ .Site.Title }}">
+  <meta property="og:title" content="{{ $pageTitle }}">
+  <meta property="og:description" content="{{ $desc }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:type" content="{{ if eq .Section "posts" }}{{ if .IsPage }}article{{ else }}website{{ end }}{{ else }}website{{ end }}">
+  {{- with $ogImage }}
+  <meta property="og:image" content="{{ . }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ . }}">
+  {{- else }}
+  <meta name="twitter:card" content="summary">
+  {{- end }}
+  <meta name="twitter:title" content="{{ $pageTitle }}">
+  <meta name="twitter:description" content="{{ $desc }}">
+  <meta name="twitter:creator" content="@woy8wb">
+
+  {{- with .OutputFormats.Get "RSS" }}
+  <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .RelPermalink }}">
+  {{- end }}
+
+  {{- if .IsHome }}
+  {{- $person := dict
+    "@context" "https://schema.org"
+    "@type" "Person"
+    "name" "Moritz Althaus"
+    "url" .Site.BaseURL
+    "jobTitle" "Software Engineer"
+    "worksFor" (dict "@type" "Organization" "name" "Aleph Alpha" "url" "https://aleph-alpha.com")
+    "alumniOf" (dict "@type" "CollegeOrUniversity" "name" "Heidelberg University")
+    "homeLocation" (dict "@type" "Place" "name" "Heidelberg, Germany")
+    "sameAs" (slice .Site.Params.github .Site.Params.twitter .Site.Params.weglide)
+  -}}
+  {{- with $ogImage }}{{ $person = merge $person (dict "image" .) }}{{ end -}}
+  <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
+  {{- else if and (eq .Section "posts") .IsPage }}
+  {{- $post := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "headline" .Title
+    "description" $desc
+    "datePublished" (.Date.Format "2006-01-02")
+    "url" .Permalink
+    "author" (dict "@type" "Person" "name" .Site.Params.author "url" .Site.BaseURL)
+  -}}
+  {{- with $ogImage }}{{ $post = merge $post (dict "image" .) }}{{ end -}}
+  <script type="application/ld+json">{{ $post | jsonify | safeJS }}</script>
+  {{- end }}
+
+  {{ $style := resources.Get "css/style.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+</head>
+<body>
+  <div class="page">
+    {{ partial "header.html" . }}
+    <main>
+      {{ block "main" . }}{{ end }}
+    </main>
+    {{ partial "footer.html" . }}
+  </div>
+</body>
+</html>

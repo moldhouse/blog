@@ -1,0 +1,15 @@
+{{ define "main" }}
+<ul class="clean post-list">
+  {{ range .Pages.ByDate.Reverse }}
+  <li>
+    <div class="entry-row">
+      <time class="entry-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+      <a class="item-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    </div>
+    {{ with .Params.summary }}
+    <p class="item-desc">{{ . }}</p>
+    {{ end }}
+  </li>
+  {{ end }}
+</ul>
+{{ end }}

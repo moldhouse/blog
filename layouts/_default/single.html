@@ -1,0 +1,25 @@
+{{ define "main" }}
+<article class="{{ if eq .Section "posts" }}post{{ else }}static-page{{ end }}">
+  {{ if eq .Section "posts" }}
+  <h1 class="post-title">{{ .Title }}</h1>
+  <p class="post-date">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+  </p>
+  {{ if .Params.cover.image }}
+    {{ with resources.Get .Params.cover.image }}
+    <figure class="post-cover">
+      <img src="{{ .RelPermalink }}" alt="{{ $.Title }}" loading="eager">
+    </figure>
+    {{ end }}
+  {{ end }}
+  {{ end }}
+
+  <div class="prose">
+    {{ .Content }}
+  </div>
+
+  {{ if eq .Section "posts" }}
+  <p class="post-back"><a href="{{ "/posts/" | relURL }}">&larr; All posts</a></p>
+  {{ end }}
+</article>
+{{ end }}
